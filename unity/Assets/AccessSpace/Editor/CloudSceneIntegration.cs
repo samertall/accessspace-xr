@@ -17,6 +17,8 @@ namespace AccessSpace {
 #if UNITY_CLOUD_BUILD
             const string expected = "efae9a630179730a8b3bd52aaa3e569f7b19a23d";
             const string marker = "ProjectSettings/AccessSpaceTemplateRevision.txt";
+            if (PackageInfo.GetAllRegisteredPackages().Any(p => p.name == "com.bytedance.pico.spatialadapter"))
+                throw new BuildFailedException("AccessSpace: unused SpatialAdapter must not be installed for the Unity 6000.6 XR player build.");
             if (!File.Exists(marker) || File.ReadAllText(marker).Trim() != expected)
                 throw new BuildFailedException("AccessSpace: official template pre-build hook did not finish.");
             if (!File.Exists("Assets/Scenes/SampleScene.unity") ||

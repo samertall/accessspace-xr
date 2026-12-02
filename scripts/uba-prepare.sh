@@ -36,6 +36,22 @@ sed -i \
   -e 's|PICO-Unity-SDK.git?path=/XR#main|PICO-Unity-SDK.git?path=/XR#a4010e79840d27b66e1dc564784217f7a1ea6654|' \
   -e 's|gltf-exporter.git?path=package/com.plattar.unitygltf#master|gltf-exporter.git?path=package/com.plattar.unitygltf#513adabe051d098b5d25b99e840fe9684e135e5e|' \
   -e 's|usd-unity-sdk.git?path=package/com.unity.formats.usd#dev|usd-unity-sdk.git?path=package/com.unity.formats.usd#28bd4725f6f31ab8b1407c3f8ad504682c9b0045|' "$manifest"
+# Immersive XR player build: SpatialAdapter's editor exporters are incompatible
+# with Unity 6000.6 (Build #2 CS0619). The XR runtime has no dependency on them.
+# Remove only the unused spatial export toolchain from this temporary checkout.
+sed -i \
+  -e '/^[[:space:]]*"com.bytedance.pico.spatialadapter":/d' \
+  -e '/^[[:space:]]*"com.plattar.unitygltf":/d' \
+  -e '/^[[:space:]]*"com.unity.formats.usd":/d' "$manifest"
+rm -f "$project/Assets/Settings/SpatialAdapterRuntimeSettings.asset" \
+      "$project/Assets/Settings/SpatialAdapterRuntimeSettings.asset.meta"
+# Force resolution against the reduced manifest, not the upstream export lockfile.
+rm -f "$project/Packages/packages-lock.json"
+if grep -Eq '"(com.bytedance.pico.spatialadapter|com.plattar.unitygltf|com.unity.formats.usd)"' "$manifest"; then
+  echo "Unused spatial export dependencies still present" >&2
+  exit 1
+fi
+printf 'AccessSpace: immersive XR build; unused SpatialAdapter, glTF and USD exporters excluded.\n'
 grep -Fq '"com.bytedance.pico.xr"' "$manifest"
 grep -Fq '"com.unity.modules.androidjni"' "$manifest"
 grep -Fq 'PICO-Unity-SDK.git?path=/XR#a4010e79840d27b66e1dc564784217f7a1ea6654' "$manifest"
