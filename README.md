@@ -30,3 +30,6 @@ MIT for original source files, subject to your ownership review; official Unity 
 
 ## Demo video
 https://www.youtube.com/watch?v=jGoalTWkxjY
+
+## Hosted browser prototype
+https://accessspace-xr.vercel.app
