@@ -54,3 +54,11 @@ if ($p.ExitCode -ne 0 -or -not (Test-Path $env:ACCESSSPACE_APK) -or -not (Test-P
 ```
 
 These scripts have been authored but have not run on Unity or PICO hardware/emulator. Do not publish an unverified test APK as a qualifying competition build.
+
+## Unity Build Automation (cloud-only)
+
+Configure the existing AccessSpace-XR-Android target: main branch, project subfolder unity, manual Unity 6000.6 selection (confirm patch availability and compatibility), Windows Micro free tier, APK output (AAB and split binary disabled), debug keystore, bundle ID com.samertall.accessspacexr, automatic builds off. SDK 35 is provisional pending build logs. In Advanced settings set **Pre-build script** to `scripts/uba-prepare.sh` (repository-relative), check **Mark build as failed if pre-build script has a non-zero exit code**, and leave pre-export and scenes empty. The hook assembles the pinned official PICOXR template in the temporary cloud checkout before launching Unity; its original XR scene and metadata are preserved. No third-party assets are republished in the public repository. The checked-in manifest is a bootstrap manifest only and is replaced by the official template manifest with pinned Git dependencies. The template declares 6000.3.25f1 while the program specifies 6000.6; import compatibility is not yet tested. CloudSceneIntegration adds the AccessSpace lab to the Android build scene and checks the tagged XR camera. Retain template ARM64 settings pending official emulator ABI verification. Confirm no paid overage is enabled and remaining free usage before manual build. Do not start a build automatically.
+
+Reference: https://docs.unity.com/en-us/build-automation/advanced-build-configuration/run-custom-scripts-during-the-build-process
+
+Status: source and configuration static inspection only. Cloud pre-build hook execution, Unity import, SDK licensing/compatibility, compilation, APK artifact, and PICO emulator verification all remain unverified. No build has been triggered.
