@@ -62,3 +62,6 @@ Configure the existing AccessSpace-XR-Android target: main branch, project subfo
 Reference: https://docs.unity.com/en-us/build-automation/advanced-build-configuration/run-custom-scripts-during-the-build-process
 
 Status: source and configuration static inspection only. Cloud pre-build hook execution, Unity import, SDK licensing/compatibility, compilation, APK artifact, and PICO emulator verification all remain unverified. No build has been triggered.
+
+### Build #1 remediation (2026-12-02)
+Cloud logs showed the configured `scripts/uba-prepare.sh` could not be found, so the template assembly was skipped. UBA appeared to resolve the hook under the Unity subfolder in this run despite the documented repository-relative convention. The same relative entry now exists in both repository root and `unity/` and delegates to the canonical hook. Keep the configured path `scripts/uba-prepare.sh` and failure-on-nonzero enabled. The bootstrap manifest now includes `com.unity.modules.androidjni` to address CS1069. A build guard rejects a cloud Android build without the template completion marker and enabled sample scene. Require the assembly success line in the next build log. No Unity build has validated this patch yet.

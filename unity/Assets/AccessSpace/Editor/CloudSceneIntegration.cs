@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -9,8 +10,20 @@ using UnityEngine.SceneManagement;
 
 namespace AccessSpace {
     // Applied to the build scene, not to the user's original XR template on disk.
-    public sealed class CloudSceneIntegration : IProcessSceneWithReport {
+    public sealed class CloudSceneIntegration : IProcessSceneWithReport, IPreprocessBuildWithReport {
         public int callbackOrder => 0;
+        public void OnPreprocessBuild(BuildReport report) {
+            if (report == null || report.summary.platform != BuildTarget.Android) return;
+#if UNITY_CLOUD_BUILD
+            const string expected = "efae9a630179730a8b3bd52aaa3e569f7b19a23d";
+            const string marker = "ProjectSettings/AccessSpaceTemplateRevision.txt";
+            if (!File.Exists(marker) || File.ReadAllText(marker).Trim() != expected)
+                throw new BuildFailedException("AccessSpace: official template pre-build hook did not finish.");
+            if (!File.Exists("Assets/Scenes/SampleScene.unity") ||
+                !EditorBuildSettings.scenes.Any(x => x.enabled && x.path == "Assets/Scenes/SampleScene.unity"))
+                throw new BuildFailedException("AccessSpace: required PICO XR sample scene is missing or disabled.");
+#endif
+        }
         public void OnProcessScene(Scene scene, BuildReport report) {
             if (report == null || report.summary.platform != BuildTarget.Android) return;
             if (scene.path != "Assets/Scenes/SampleScene.unity") return;
