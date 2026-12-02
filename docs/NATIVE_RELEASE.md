@@ -30,3 +30,27 @@ Status: browser prototype published; native overlay available; native build and 
 https://pico-space-program.devpost.com/rules
 
 An APK and native footage are mandatory. The optional social award requires a qualifying public post tagging PICO and including #PICOSpaceProgram. The existing video description is not yet configured for that award.
+
+## Reproducible setup and headless build
+
+From a Windows clone of this repository, run the setup script with a new project path:
+
+```powershell
+.\scripts\Prepare-PicoProject.ps1 -Destination 'D:\SpaceProgram\AccessSpaceXR'
+````
+
+The script copies the official PICOXR template at commit `efae9a630179730a8b3bd52aaa3e569f7b19a23d` and the AccessSpace overlay. The template declares Unity 6000.3.25f1; the program guide specifies 6000.6, so resolve the compatible program-recommended editor and confirm import/build compatibility. Transitive packages following branches still need to be resolved and locked. No Unity installation, license activation or emulator setup is performed by this script.
+
+After opening, configuring and saving the lab scene in a licensed compatible Unity installation with Android support, close the editor for that project. To build headlessly, set the actual paths in the following PowerShell example:
+
+```powershell
+$unity = 'C:\path\to\Unity.exe'
+$project = 'D:\SpaceProgram\AccessSpaceXR'
+$env:ACCESSSPACE_SCENE = 'Assets/Scenes/SampleScene.unity'
+$env:ACCESSSPACE_APK = 'D:\SpaceProgram\builds\AccessSpace-XR-test.apk'
+$log = 'D:\SpaceProgram\accessspace-build.log'
+$p = Start-Process -FilePath $unity -ArgumentList @('-batchmode','-quit','-buildTarget','Android','-projectPath',('"' + $project + '"'),'-executeMethod','AccessSpace.BuildLabBatch.Build','-logFile',('"' + $log + '"')) -Wait -PassThru
+if ($p.ExitCode -ne 0 -or -not (Test-Path $env:ACCESSSPACE_APK) -or -not (Test-Path ($env:ACCESSSPACE_APK + '.sha256'))) { throw 'Build failed; inspect log.' }
+```
+
+These scripts have been authored but have not run on Unity or PICO hardware/emulator. Do not publish an unverified test APK as a qualifying competition build.
