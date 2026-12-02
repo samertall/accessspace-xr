@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
-using UnityEditor.PackageManager;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -14,7 +13,7 @@ public static class BuildLabBatch {
         if (!Application.isBatchMode) throw new InvalidOperationException("Run this command in batch mode.");
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new InvalidOperationException("Launch Unity with -buildTarget Android.");
-        if (!PackageInfo.GetAllRegisteredPackages().Any(p => p.name == "com.bytedance.pico.xr"))
+        if (!UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Any(p => p.name == "com.bytedance.pico.xr"))
             throw new InvalidOperationException("Official OS 6 XR package not installed.");
         var scenePath = Environment.GetEnvironmentVariable("ACCESSSPACE_SCENE");
         var apkPath = Environment.GetEnvironmentVariable("ACCESSSPACE_APK");
@@ -25,7 +24,7 @@ public static class BuildLabBatch {
             !apkPath.EndsWith(".apk", StringComparison.OrdinalIgnoreCase) || File.Exists(apkPath))
             throw new InvalidOperationException("Set ACCESSSPACE_APK to a new absolute APK output path.");
         var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
-        var lab = UnityEngine.Object.FindFirstObjectByType<AccessSpaceLab>();
+        var lab = UnityEngine.Object.FindAnyObjectByType<AccessSpaceLab>();
         if (lab == null || lab.gameObject.scene != scene || !lab.isActiveAndEnabled ||
             (lab.viewCamera == null && Camera.main == null))
             throw new InvalidOperationException("Scene must have an enabled lab and assigned active XR camera.");

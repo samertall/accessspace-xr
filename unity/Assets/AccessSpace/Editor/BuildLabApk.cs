@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,13 +14,13 @@ public static class BuildLabApk {
             throw new InvalidOperationException("Stop Play Mode and finish compilation first.");
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new InvalidOperationException("Switch to the official PICO template Android build profile first.");
-        var packages = PackageInfo.GetAllRegisteredPackages();
+        var packages = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages();
         if (!packages.Any(p => p.name == "com.bytedance.pico.xr" || p.name == "com.bytedance.pico.spatialadapter"))
             throw new InvalidOperationException("Install the official PICO OS 6 SDK using the program setup guide. Legacy PICO SDK is not supported.");
         var scene = SceneManager.GetActiveScene();
         if (string.IsNullOrEmpty(scene.path) || scene.isDirty)
             throw new InvalidOperationException("Save the configured XR scene before building.");
-        var lab = UnityEngine.Object.FindFirstObjectByType<AccessSpaceLab>();
+        var lab = UnityEngine.Object.FindAnyObjectByType<AccessSpaceLab>();
         if (lab == null || lab.gameObject.scene != scene || !lab.isActiveAndEnabled)
             throw new InvalidOperationException("Install and enable AccessSpaceLab in the active scene.");
         if (lab.viewCamera == null && Camera.main == null)

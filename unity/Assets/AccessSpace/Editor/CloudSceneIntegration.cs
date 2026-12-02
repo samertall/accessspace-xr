@@ -4,7 +4,6 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,7 +16,7 @@ namespace AccessSpace {
 #if UNITY_CLOUD_BUILD
             const string expected = "efae9a630179730a8b3bd52aaa3e569f7b19a23d";
             const string marker = "ProjectSettings/AccessSpaceTemplateRevision.txt";
-            if (PackageInfo.GetAllRegisteredPackages().Any(p => p.name == "com.bytedance.pico.spatialadapter"))
+            if (UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Any(p => p.name == "com.bytedance.pico.spatialadapter"))
                 throw new BuildFailedException("AccessSpace: unused SpatialAdapter must not be installed for the Unity 6000.6 XR player build.");
             if (!File.Exists(marker) || File.ReadAllText(marker).Trim() != expected)
                 throw new BuildFailedException("AccessSpace: official template pre-build hook did not finish.");
@@ -29,7 +28,7 @@ namespace AccessSpace {
         public void OnProcessScene(Scene scene, BuildReport report) {
             if (report == null || report.summary.platform != BuildTarget.Android) return;
             if (scene.path != "Assets/Scenes/SampleScene.unity") return;
-            if (!PackageInfo.GetAllRegisteredPackages().Any(p => p.name == "com.bytedance.pico.xr"))
+            if (!UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Any(p => p.name == "com.bytedance.pico.xr"))
                 throw new BuildFailedException("Official PICO OS 6 XR package is required.");
             var roots = scene.GetRootGameObjects();
             var cameras = roots.SelectMany(root => root.GetComponentsInChildren<Camera>(true))
